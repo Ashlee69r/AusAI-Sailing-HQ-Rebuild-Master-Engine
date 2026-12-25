@@ -830,6 +830,434 @@ export function downloadProposalPdf(input: ProposalPdfInput): PdfDownloadSummary
   };
 }
 
+export interface MarineSurveyPdfInput {
+  vesselName: string;
+  stages: Array<{
+    id: string;
+    stageNumber: number;
+    stageName: string;
+    component: string;
+    criticality: string;
+    failRisk: string;
+  }>;
+  inspections: Record<string, 'PASS' | 'WARN' | 'FAIL' | 'UNCHECKED'>;
+  summary: {
+    verdict: 'VETO' | 'READY' | 'CAUTION';
+    seaworthinessScore: number;
+    passCount: number;
+    warnCount: number;
+    failCount: number;
+    blockersFailed: Array<{ component: string }>;
+  };
+  generatedAt?: string;
+}
+
+export function getMarineSurveyPdfFilename(
+  vesselName: string,
+  dateIso: string = new Date().toISOString()
+): string {
+  const slug = normalizePdfText(vesselName || 'Vessel')
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 36);
+  const datePart = dateIso.substring(0, 10).replace(/[^0-9-]/g, '') || 'survey';
+  return `AusAI_Marine_Survey_${slug || 'Vessel'}_${datePart}.pdf`;
+}
+
+export function buildMarineSurveyPdf(input: MarineSurveyPdfInput): jsPDF {
+  const dateLabel = (input.generatedAt ?? new Date().toISOString()).substring(0, 10);
+  const vesselName = input.vesselName.trim() || 'Vessel Prospect';
+  const verdictAccent =
+    input.summary.verdict === 'VETO'
+      ? COLORS.danger
+      : input.summary.verdict === 'READY'
+      ? COLORS.emerald
+      : COLORS.amber;
+
+  const writer = new PdfLayoutWriter(
+    `AusAI Marine Survey Scorecard -- ${vesselName} (${dateLabel})`,
+    'Pre-Purchase Structural Marine Survey & MSQ Moreton Bay Safety Compliance'
+  );
+
+  writer.drawMasthead({
+    kicker: 'AusAI Sailing HQ | Pre-Purchase Marine Survey',
+    title: 'Vessel Inspection & Seaworthiness Scorecard',
+    subtitle: `${vesselName} | Moreton Bay, QLD`,
+    rightLines: [
+      `Date: ${dateLabel}`,
+      `Verdict: ${input.summary.verdict}`,
+      `Score: ${input.summary.seaworthinessScore}%`,
+    ],
+  });
+
+  writer.drawKpiGrid([
+    {
+      label: 'Survey Verdict',
+      value: `${input.summary.verdict} (${input.summary.seaworthinessScore}%)`,
+      detail: `${input.summary.passCount} PASS | ${input.summary.warnCount} WARN | ${input.summary.failCount} FAIL`,
+      accent: verdictAccent,
+    },
+    {
+      label: 'Structural Blockers',
+      value:
+        input.summary.blockersFailed.length > 0
+          ? `${input.summary.blockersFailed.length} BLOCKER FAILED`
+          : '0 Blockers Failed',
+      detail:
+        input.summary.blockersFailed.length > 0
+          ? input.summary.blockersFailed.map((b) => b.component).join(', ')
+          : 'No mandatory walk-away hull/keel/rigging defects flagged',
+      accent: input.summary.blockersFailed.length > 0 ? COLORS.danger : COLORS.emerald,
+    },
+  ]);
+
+  if (input.summary.blockersFailed.length > 0) {
+    writer.drawCallout(
+      `CRITICAL VETO TRIGGERED: Do NOT acquire this vessel without independent marine surveyor clearance and renegotiated price. Failed blocker(s): ${input.summary.blockersFailed.map((b) => b.component).join(', ')}.`,
+      {
+        label: 'Mandatory Walk-Away Gate',
+        accent: COLORS.danger,
+        fill: [254, 242, 242],
+      }
+    );
+  }
+
+  writer.drawSectionHeading('Inspection Matrix', '8-Stage Physical Hull, Rigging & Systems Check');
+  writer.drawTable(
+    ['Stage', 'Status', 'Level', 'Component', 'Risk If Failed'],
+    input.stages.map((s) => [
+      `${s.stageNumber}. ${s.stageName}`,
+      input.inspections[s.id] || 'UNCHECKED',
+      s.criticality,
+      s.component,
+      s.failRisk,
+    ]),
+    [34, 19, 17, 42, 68]
+  );
+
+  writer.drawSectionHeading('QLD Compliance', 'MSQ Moreton Bay Compulsory Safety Equipment (2026)');
+  writer.drawBulletList([
+    {
+      badge: 'SMOOTH',
+      lead: 'Smooth Waters (<0.5nm / Brisbane River)',
+      text: 'V-Sheet, Level 100+ lifejackets, fire extinguisher (if powered), night torch (flares optional).',
+    },
+    {
+      badge: 'PARTIAL',
+      lead: 'Partially Smooth Waters (Open Moreton Bay)',
+      text: 'Compulsory 2 red hand-held flares + 2 orange smoke flares (3-yr expiry), Level 100+ PFDs, V-Sheet, fire extinguisher.',
+    },
+    {
+      badge: 'OFFSHORE',
+      lead: 'Beyond 2nm from Land / Offshore',
+      text: 'Compulsory AMSA-registered 406MHz digital EPIRB (PLB only permitted on vessels under 6m).',
+    },
+  ]);
+
+  writer.finalizeFooters(
+    `AusAI Sailing HQ | Pre-Purchase Marine Survey: ${vesselName} (${dateLabel})`
+  );
+  return writer.doc;
+}
+
+export function generateMarineSurveyPdf(input: MarineSurveyPdfInput): PdfBuildResult {
+  const doc = buildMarineSurveyPdf(input);
+  const bytes = new Uint8Array(doc.output('arraybuffer'));
+  const filename = getMarineSurveyPdfFilename(input.vesselName, input.generatedAt);
+  return {
+    bytes,
+    filename,
+    sizeKb: (bytes.byteLength / 1024).toFixed(1),
+    pageCount: doc.getNumberOfPages(),
+  };
+}
+
+export function downloadMarineSurveyPdf(input: MarineSurveyPdfInput): PdfDownloadSummary {
+  const result = generateMarineSurveyPdf(input);
+  triggerBinaryDownload(result.bytes, result.filename, 'application/pdf');
+  return {
+    filename: result.filename,
+    sizeKb: result.sizeKb,
+    pageCount: result.pageCount,
+  };
+}
+
+export interface VesselCostPdfInput {
+  boatName: string;
+  askingPrice: number;
+  hauloutCost: number;
+  antifoulCost: number;
+  seacocksCost: number;
+  riggingCost: number;
+  safetyGearCost: number;
+  qRegoInsurance: number;
+  monthlyStorage: number;
+  escrowTotalAud: number;
+  initialUpfrontFloatCost: number;
+  recommendedReserveTarget: number;
+  totalYearOneCost: number;
+  escrowGapToFloat: number;
+  escrowGapToSafeReserve: number;
+  generatedAt?: string;
+}
+
+export function getVesselCostPdfFilename(
+  boatName: string,
+  dateIso: string = new Date().toISOString()
+): string {
+  const slug = normalizePdfText(boatName || 'Vessel')
+    .replace(/[^a-zA-Z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .slice(0, 36);
+  const datePart = dateIso.substring(0, 10).replace(/[^0-9-]/g, '') || 'cost';
+  return `AusAI_Vessel_Cost_${slug || 'Vessel'}_${datePart}.pdf`;
+}
+
+export function buildVesselCostPdf(input: VesselCostPdfInput): jsPDF {
+  const dateLabel = (input.generatedAt ?? new Date().toISOString()).substring(0, 10);
+  const boatName = input.boatName.trim() || 'Vessel Prospect';
+
+  const writer = new PdfLayoutWriter(
+    `AusAI Sailing HQ -- Vessel True-Cost Report (${boatName})`,
+    'Moreton Bay True Cost to Float, Mandatory Refit & Live Escrow Sync'
+  );
+
+  writer.drawMasthead({
+    kicker: 'AusAI Sailing HQ | Maritime Asset Evaluation',
+    title: 'Vessel True-Cost & Escrow Gap Report',
+    subtitle: `${boatName} | Maritime Safety Queensland (MSQ 2026-27)`,
+    rightLines: [
+      `Date: ${dateLabel}`,
+      `Upfront: $${input.initialUpfrontFloatCost.toLocaleString()} AUD`,
+      `20% Safe: $${input.recommendedReserveTarget.toLocaleString()} AUD`,
+    ],
+  });
+
+  writer.drawKpiGrid([
+    {
+      label: 'Total Upfront Capital to Float',
+      value: `$${input.initialUpfrontFloatCost.toLocaleString()} AUD`,
+      detail: `Asking $${input.askingPrice.toLocaleString()} + mandatory slipway/refit/safety`,
+      accent: COLORS.cyan,
+    },
+    {
+      label: 'Recommended 20% Safety Reserve',
+      value: `$${input.recommendedReserveTarget.toLocaleString()} AUD`,
+      detail: `Protects against hidden keel, engine, or rigging surprises`,
+      accent: COLORS.amber,
+    },
+    {
+      label: 'Synced Sailing HQ Escrow',
+      value: `$${input.escrowTotalAud.toFixed(2)} AUD`,
+      detail: `Gap to Float: $${Math.round(input.escrowGapToFloat).toLocaleString()} | Gap to 20% Reserve: $${Math.round(input.escrowGapToSafeReserve).toLocaleString()}`,
+      accent: COLORS.emerald,
+    },
+    {
+      label: 'Year-1 Total Outlay',
+      value: `$${input.totalYearOneCost.toLocaleString()} AUD`,
+      detail: `Includes $${input.monthlyStorage.toLocaleString()}/mo mooring/storage ($${(input.monthlyStorage * 12).toLocaleString()}/yr)`,
+      accent: COLORS.slateDark,
+    },
+  ]);
+
+  writer.drawSectionHeading('Capital Breakdown', 'Acquisition & Mandatory Slipway Refit Schedule');
+  writer.drawTable(
+    ['Line Item', 'Estimate (AUD)'],
+    [
+      ['Nominal Asking Price', `$${input.askingPrice.toLocaleString()}`],
+      ['Slipway Haulout & Pressure Wash', `$${input.hauloutCost.toLocaleString()}`],
+      ['Antifouling Paint & Sacrificial Anodes', `$${input.antifoulCost.toLocaleString()}`],
+      ['Through-Hull Seacocks & Fittings', `$${input.seacocksCost.toLocaleString()}`],
+      ['Standing Rigging Inspection / Renewal', `$${input.riggingCost.toLocaleString()}`],
+      ['MSQ Mandatory Safety Gear', `$${input.safetyGearCost.toLocaleString()}`],
+      ['MSQ 2026-27 Rego + 3rd-Party Marine Liability', `$${input.qRegoInsurance.toLocaleString()}`],
+      ['TOTAL UPFRONT CAPITAL TO FLOAT', `$${input.initialUpfrontFloatCost.toLocaleString()}`],
+      ['RECOMMENDED 20% SAFETY RESERVE TARGET', `$${input.recommendedReserveTarget.toLocaleString()}`],
+      ['Annual Mooring / Storage (12 months)', `$${(input.monthlyStorage * 12).toLocaleString()}`],
+      ['YEAR-1 TOTAL OUTLAY', `$${input.totalYearOneCost.toLocaleString()}`],
+    ],
+    [136, 44]
+  );
+
+  writer.drawCallout(
+    'MSQ 2026-27 6.01-10.00m registration is $427.95/yr standard ($227.25/yr eligible concession); digital rego with mandatory 150mm hull characters. QLD Recreational Marine Driver Licence (RMDL, required >4.5kW / >6hp) is $132.40 AUD one-time for life + ~$300-$500 private BoatSafe course. State MSQ buoy mooring authorities average ~$133.57/m/yr (~$100/mo for 9m) vs ~$571/mo for Scarborough marina wet berths.',
+    {
+      label: 'Queensland Regulatory & Mooring Notes (Verified Dec 2026)',
+      accent: COLORS.cyan,
+      fill: COLORS.surfaceAlt,
+    }
+  );
+
+  writer.finalizeFooters(
+    `AusAI Sailing HQ | Vessel True-Cost Report: ${boatName} (${dateLabel})`
+  );
+  return writer.doc;
+}
+
+export function generateVesselCostPdf(input: VesselCostPdfInput): PdfBuildResult {
+  const doc = buildVesselCostPdf(input);
+  const bytes = new Uint8Array(doc.output('arraybuffer'));
+  const filename = getVesselCostPdfFilename(input.boatName, input.generatedAt);
+  return {
+    bytes,
+    filename,
+    sizeKb: (bytes.byteLength / 1024).toFixed(1),
+    pageCount: doc.getNumberOfPages(),
+  };
+}
+
+export function downloadVesselCostPdf(input: VesselCostPdfInput): PdfDownloadSummary {
+  const result = generateVesselCostPdf(input);
+  triggerBinaryDownload(result.bytes, result.filename, 'application/pdf');
+  return {
+    filename: result.filename,
+    sizeKb: result.sizeKb,
+    pageCount: result.pageCount,
+  };
+}
+
+export interface SolarSpecPdfInput {
+  useNativeDcDc: boolean;
+  solarWatts: number;
+  sunHours: number;
+  batteryAh: number;
+  voltage: number;
+  recommendedMpptAmps: number;
+  loads: Array<{ name: string; watts: number; hoursOrDuty: string; dailyWh: number }>;
+  totalDailyConsumptionWh: number;
+  totalDailyAh: number;
+  inverterOverheadWh: number;
+  totalSolarGenerationWh: number;
+  netDailyBalanceWh: number;
+  usableBatteryWh: number;
+  autonomyDays: number | null;
+  generatedAt?: string;
+}
+
+export function getSolarSpecPdfFilename(
+  dateIso: string = new Date().toISOString()
+): string {
+  const datePart = dateIso.substring(0, 10).replace(/[^0-9-]/g, '') || 'spec';
+  return `AusAI_Solar_Power_Spec_${datePart}.pdf`;
+}
+
+export function buildSolarSpecPdf(input: SolarSpecPdfInput): jsPDF {
+  const dateLabel = (input.generatedAt ?? new Date().toISOString()).substring(0, 10);
+  const netPrefix = input.netDailyBalanceWh >= 0 ? '+' : '';
+  const autonomyLabel =
+    input.autonomyDays === null ? 'Standby' : `${input.autonomyDays.toFixed(1)} days`;
+
+  const writer = new PdfLayoutWriter(
+    `AusAI Sailing HQ -- Off-Grid Solar & LiFePO4 Spec (${dateLabel})`,
+    'Moreton Bay Off-Grid Solar Array, MPPT Sizing & LiFePO4 Autonomy Specification'
+  );
+
+  writer.drawMasthead({
+    kicker: 'AusAI Sailing HQ | Off-Grid Marine Energy',
+    title: 'Solar & LiFePO4 Power Architecture Spec',
+    subtitle: `${input.voltage}V LiFePO4 Bus | ${input.useNativeDcDc ? 'Native 12V DC-DC Priority' : '240V AC Inverter Active'}`,
+    rightLines: [
+      `Date: ${dateLabel}`,
+      `Array: ${input.solarWatts}W (${input.sunHours.toFixed(1)}h sun)`,
+      `MPPT: ${input.recommendedMpptAmps}A Recommended`,
+    ],
+  });
+
+  writer.drawKpiGrid([
+    {
+      label: 'Daily Energy Consumption',
+      value: `${Math.round(input.totalDailyConsumptionWh)} Wh/day`,
+      detail: `${input.totalDailyAh.toFixed(1)} Ah @ ${input.voltage}V (+${input.inverterOverheadWh} Wh conversion loss)`,
+      accent: COLORS.slateDark,
+    },
+    {
+      label: 'MPPT Solar Harvest (85%)',
+      value: `${Math.round(input.totalSolarGenerationWh)} Wh/day`,
+      detail: `${input.solarWatts}W array x ${input.sunHours.toFixed(1)}h peak Moreton Bay sun`,
+      accent: COLORS.amber,
+    },
+    {
+      label: 'Net Daily Energy Balance',
+      value: `${netPrefix}${Math.round(input.netDailyBalanceWh)} Wh/day`,
+      detail:
+        input.netDailyBalanceWh >= 0
+          ? 'Positive surplus -- sustains off-grid operation'
+          : 'Daily deficit -- expand panels or trim RTX/AC runtime',
+      accent: input.netDailyBalanceWh >= 0 ? COLORS.emerald : COLORS.danger,
+    },
+    {
+      label: 'Battery & No-Sun Autonomy',
+      value: `${autonomyLabel} (${Math.round(input.usableBatteryWh)} Wh)`,
+      detail: `${input.batteryAh}Ah @ ${input.voltage}V LiFePO4 (85% usable DoD) | MPPT >= ${input.recommendedMpptAmps}A`,
+      accent: COLORS.cyan,
+    },
+  ]);
+
+  writer.drawSectionHeading('Load Schedule', 'Daily Marine Computing & Cabin Electrical Loads');
+  writer.drawTable(
+    ['Subsystem / Load', 'Draw (W)', 'Runtime / Duty', 'Daily Energy (Wh)'],
+    [
+      ...input.loads.map((l) => [
+        l.name,
+        `${l.watts}W`,
+        l.hoursOrDuty,
+        `${Math.round(l.dailyWh)} Wh`,
+      ]),
+      [
+        input.useNativeDcDc
+          ? 'Inverter Overhead (RTX GPU Only @ 12%)'
+          : '240V AC Inverter Loss (14% + Idle)',
+        '-',
+        input.useNativeDcDc ? 'DC-DC Priority' : 'AC Inverter Active',
+        `${Math.round(input.inverterOverheadWh)} Wh`,
+      ],
+      [
+        'TOTAL DAILY CONSUMPTION',
+        '-',
+        `${input.totalDailyAh.toFixed(1)} Ah @ ${input.voltage}V`,
+        `${Math.round(input.totalDailyConsumptionWh)} Wh`,
+      ],
+    ],
+    [76, 26, 44, 34]
+  );
+
+  writer.drawCallout(
+    `Recommended MPPT Charge Controller: ${input.recommendedMpptAmps}A 12V/24V (sized with 25% safety margin above ${input.solarWatts}W / ${input.voltage}V). For Starlink Mini Australia (Roam 100GB $85/mo; 16-25W steady, ~60W boot spike), wire a native 12V->20V 100W (5A) USB-C PD boost regulator to avoid continuous 240V inverter idle drain.`,
+    {
+      label: 'Engineering & Wiring Recommendations',
+      accent: COLORS.emerald,
+      fill: COLORS.emeraldTint,
+    }
+  );
+
+  writer.finalizeFooters(
+    `AusAI Sailing HQ | Off-Grid Solar & LiFePO4 Specification (${dateLabel})`
+  );
+  return writer.doc;
+}
+
+export function generateSolarSpecPdf(input: SolarSpecPdfInput): PdfBuildResult {
+  const doc = buildSolarSpecPdf(input);
+  const bytes = new Uint8Array(doc.output('arraybuffer'));
+  const filename = getSolarSpecPdfFilename(input.generatedAt);
+  return {
+    bytes,
+    filename,
+    sizeKb: (bytes.byteLength / 1024).toFixed(1),
+    pageCount: doc.getNumberOfPages(),
+  };
+}
+
+export function downloadSolarSpecPdf(input: SolarSpecPdfInput): PdfDownloadSummary {
+  const result = generateSolarSpecPdf(input);
+  triggerBinaryDownload(result.bytes, result.filename, 'application/pdf');
+  return {
+    filename: result.filename,
+    sizeKb: result.sizeKb,
+    pageCount: result.pageCount,
+  };
+}
+
 export function triggerBinaryDownload(
   bytes: Uint8Array,
   filename: string,

@@ -45,12 +45,12 @@ The application is organized into **5 operational groups containing 19 modules**
 
 | Group | # | Module Name | Primary Purpose |
 | --- | --- | --- | --- |
-| **Command & Execution** | 1 | **Executive Overview** | Mission brief, 4 operating phases, 6-card live operational pulse, 4 directives, and $0 tech stack baseline. |
+| **Command & Execution** | 1 | **Executive Overview** | Mission brief, 4 operating phases, 6-card live operational pulse, 4 directives, $0 tech stack baseline, and instant one-click A4 PDF report download. |
 | | 2 | **Execution Roadmap & $10k** | Today's 5 survival triggers, interactive 7-day sprint tracker, $10→$10k revenue ladder, and 30/90/365-day horizons. |
 | | 3 | **Master Kanban Board** | 7-column task execution board (`NOW`, `NEXT`, `WAITING`, `BLOCKED`, `LATER`, `SOMEDAY`, `DONE`) with impact/urgency scoring. |
 | | 4 | **AI Agent Dispatcher** | Natural-language command planner that generates execution logs and structured candidate tasks directly pushable into Kanban. |
 | **AusAI Commercial** | 5 | **Market & Grants Radar** | Evidence-classified Australian/QLD market intelligence (`VERIFIED FACT`, `CURRENT LISTING`, `ESTIMATE`, `RECOMMENDATION`) plus live web-grounded verification. |
-| | 6 | **Services & Quote Gen** | 4-tier SME service catalogue ($0–$100, $100–$500, $500–$2,000+, Retainer), client proposal generator, Markdown export, Kanban handoff, and one-click 35% boat escrow split. |
+| | 6 | **Services & Quote Gen** | 4-tier SME service catalogue ($0–$100, $100–$500, $500–$2,000+, Retainer), client proposal generator, instant A4 PDF & Markdown export, Kanban handoff, and one-click 35% boat escrow split. |
 | | 7 | **Client Outreach Studio** | Australian-tone B2B outreach scripts with safe variable personalization, AI tailoring, 15/day outbound CRM cap tracker, 48-hour Kanban follow-up handoff, and CSV export. |
 | | 8 | **AI News & Social Engine** | Curated Australian/global AI briefings, live web-grounded news fetcher, and multi-platform social repurposing (LinkedIn, YouTube Shorts script, Facebook Group). |
 | **Systems & Media** | 9 | **C: Storage Triage** | Step-by-step workstation recovery checklist moving heavy AI models/caches off `C:` to secondary storage (`X:\ai\`) with live GB reclaimed tracking. |
@@ -58,16 +58,16 @@ The application is organized into **5 operational groups containing 19 modules**
 | | 11 | **Lovable Projects Audit** | Portfolio audit of existing web prototypes to classify keep/monetize/migrate/archive decisions and eliminate wasted monthly platform burn. |
 | | 12 | **Music Video Reuse** | Creator repurposing pipeline turning 16:9 music videos into 9:16 vertical micro-clips with customizable source filename/start timestamp, downloadable batch script, and episode tracker. |
 | **Sailing HQ** | 13 | **SE QLD Deal Radar** | Curated and custom-added South East Queensland deals (boats, hardware, solar, refurb sources) with automated discount scoring and category filtering. |
-| | 14 | **Solar & Power Sizer** | Off-grid marine DC/AC energy balance calculator modeling workstation, RTX GPU, fridge, lights, MPPT solar harvest, LiFePO4 battery autonomy, and MPPT controller sizing. |
-| | 15 | **Boat Total-Cost Radar** | True-cost vessel evaluator combining asking price, mandatory slipway/refit items, MSQ 2026–27 standard/concession rego presets, QLD RMDL lifetime licence note, 20% safety reserve, and live escrow gap. |
-| | 16 | **Boat Survey Scorecard** | 8-stage physical inspection checklist with `PASS`/`WARN`/`FAIL`/`UNCHECKED` states, `BLOCKER` automatic `VETO` rule, per-checkpoint failure cost warnings, and Markdown report export. |
+| | 14 | **Solar & Power Sizer** | Off-grid marine DC/AC energy balance calculator modeling workstation, RTX GPU, fridge, lights, MPPT solar harvest, LiFePO4 battery autonomy, MPPT controller sizing, and instant A4 PDF & Markdown spec export. |
+| | 15 | **Boat Total-Cost Radar** | True-cost vessel evaluator combining asking price, mandatory slipway/refit items, MSQ 2026–27 standard/concession rego presets, QLD RMDL lifetime licence note, 20% safety reserve, live escrow gap, and instant A4 PDF & Markdown export. |
+| | 16 | **Boat Survey Scorecard** | 8-stage physical inspection checklist with `PASS`/`WARN`/`FAIL`/`UNCHECKED` states, `BLOCKER` automatic `VETO` rule, per-checkpoint failure cost warnings, and instant A4 PDF & Markdown report export. |
 | | 17 | **Sailing HQ Escrow Fund** | Double-checked chronological vessel fund ledger separating liquid cash vs. physical gear/barter valuations against the target budget. |
 | **Planning & Docs** | 18 | **Financial Simulator** | Interactive sole-trader runway modeler using FY 2026–27 ATO tax brackets, Medicare levy shade-in, GST threshold alert, quarterly tax reserve, 12-month projections, and CSV export. |
 | | 19 | **Master Plan Document** | Printable/exportable unified executive master document consolidating strategy, verified evidence, and technical architecture. |
 
 ### 3.2 Global Utility Overlays
-1. **Quick-Jump Command Palette (`Ctrl+K` / `Cmd+K`):** Keyboard-accessible modal searching all 19 modules plus global actions (e.g., launching the Offline Executive & Roadmap Export). Supports arrow navigation, Enter to activate, and Escape to close.
-2. **Executive Dashboard & Roadmap Export Modal:** Accessible from Executive Overview, Execution Roadmap, Master Plan Document, and the Command Palette. Allows toggling 3 sections (`Executive Summary`, `Live Operational Pulse`, `Execution Roadmap`), previewing output, copying to clipboard, and downloading either **Formatted Markdown (`.md`)** or **Structured JSON (`.json`)**.
+1. **Quick-Jump Command Palette (`Ctrl+K` / `Cmd+K`):** Keyboard-accessible modal searching all 19 modules plus global actions — including both **Export Executive Report as PDF (`.PDF`)** (opening the Export Modal pre-selected to PDF mode) and **Export Executive & Roadmap Package (`.PDF` / `.MD` / `.JSON`)**. Supports arrow navigation, Enter to activate, and Escape to close.
+2. **Executive Dashboard & Roadmap Export Modal:** Accessible from Executive Overview, Execution Roadmap, Master Plan Document, and the Command Palette. Allows toggling 3 sections (`Executive Summary`, `Live Operational Pulse`, `Execution Roadmap`), previewing output (including a structured A4 PDF outline), copying text formats to clipboard, and downloading **Client-Side A4 Vector PDF (`.pdf`)**, **Formatted Markdown (`.md`)**, or **Structured JSON (`.json`)**.
 3. **Workspace Backup & Restore Controls:** Located in navigation chrome; exports all persisted workspace data to a single validated JSON snapshot and restores from a user-selected JSON file with strict safety validation.
 
 ---
@@ -84,7 +84,7 @@ The application is organized into **5 operational groups containing 19 modules**
   5. **Marine Survey Verdict:** Current vessel verdict (`READY`, `CAUTION`, or `VETO`), seaworthiness score percentage, and failed blocker count.
   6. **C: Storage Reclaimed:** Reclaimed GB vs. total reclaimable GB across triage rules.
 - Display the 4 non-negotiable directives and the verified $0 core technology baseline table.
-- Provide a prominent **Export Review Package** trigger.
+- Provide both an instant one-click **Download PDF** trigger (generating a formatted A4 Executive Overview & Roadmap PDF directly on-device) and an **Export Review Package** modal trigger.
 
 ### 4.2 Execution Roadmap & $10k Ladder
 - **Today's 5 Survival & Cash Triggers:** Interactive checklist persisted locally with time slot, action title, tool, detail, and completion state.
@@ -108,7 +108,7 @@ The application is organized into **5 operational groups containing 19 modules**
 - Provide a one-click **Copy Output** button for the execution log, individual **Push to Kanban NOW** actions, and a one-click batch **Push All to Kanban NOW** action that appends all remaining suggested tasks into persisted Kanban state.
 
 ### 4.5 Market & Grants Radar
-- Display verified Australian/Queensland intelligence items tagged by classification: `VERIFIED FACT`, `CURRENT LISTING`, `ESTIMATE`, `RECOMMENDATION` — including FY 2026–27 ATO brackets/Write-Off/Payday Super & `$32,500` sole-trader concessional super cap, 10 December 2026 Privacy Act automated decision-making transparency rules (APP 1.7–1.9) and statutory tort, QLD `$10M` AI Program & `$5,000` CBAG grant, MSQ 2026–27 rego/moorings/safety zones, QLD RMDL `$132.40` lifetime marine licence fee, and Starlink Mini Australia Roam 100GB (`$85/mo`).
+- Display verified Australian/Queensland intelligence items tagged by classification: `VERIFIED FACT`, `CURRENT LISTING`, `ESTIMATE`, `RECOMMENDATION` — including FY 2026–27 ATO brackets, the Permanent `$20,000` Instant Asset Write-Off under *Treasury Laws Amendment (Tax Reform No. 2) Act 2026* (new & second-hand assets, 5-year opt-out lock-out suspended until 30 June 2027), Payday Super & `$32,500` sole-trader concessional super cap, 10 December 2026 Privacy Act automated decision-making transparency rules (APP 1.7–1.9) and statutory tort, QLD `$10M` AI Program & `$5,000` CBAG grant (closing May 2027), **QLD Small Business Security Grants (`$1,500–$20,000` ex-GST, 50% co-contribution, closes 5:00 pm 23 April 2027 — physical/site/work-vehicle security only, excluding IT/cyber software)**, *Skills to Scale* / *QLD Pathway to Market*, MSQ 2026–27 rego/moorings/safety zones, QLD RMDL `$132.40` lifetime marine licence fee, Starlink Mini Australia Roam 100GB (`$85/mo`), and late-2026 8GB VRAM local coding model guidance.
 - Include search input, classification filters, and a **Clear Filters** empty-state recovery action.
 - Allow running a **Live Web-Grounded Research Query** via the backend to verify current Australian grants, regulations, or market listings; return synthesized summary, verification timestamp, grounding status notice (if search quota falls back), and public-only verified source links.
 - Allow pinning custom briefings into persisted local storage and deleting custom pinned briefings.
@@ -121,7 +121,7 @@ The application is organized into **5 operational groups containing 19 modules**
   - `Monthly Retainer`: AusAI Systems & Automation Retainer (From $190/mo).
 - Allow selecting a service, entering client name, business name, suburb, and specific pain point / call notes, and generating a tailored proposal (deterministic template that renders entered call notes live + Australian Privacy Principles & Dec 2026 automated decision-making reassurance + optional AI tailoring).
 - **Closed Commercial Loop Actions:**
-  - **Copy Proposal** & **Download `.MD` Proposal**.
+  - **Copy Proposal**, **Download `.PDF` Proposal** (instant client-side A4 vector PDF incorporating standard deliverables, custom call notes, or AI-tailored scope), & **Download `.MD` Proposal**.
   - **Queue in Kanban:** Creates a `NOW` delivery task in `REVENUE` category for the selected client/service.
   - **Log Won (+35% Boat Split):** Records 35% of the numeric service price directly into the Sailing HQ Escrow Ledger under `CUSTOMER_REVENUE_SPLIT` and updates all linked dashboards automatically.
 
@@ -175,23 +175,23 @@ The application is organized into **5 operational groups containing 19 modules**
 - Configurable loads: Mini PC, RTX GPU, Monitor, Internet Router/Satellite (with verified quick presets: `5G Router 12W`, `Starlink Mini 22W` on Dec 2026 AU Roam 100GB `$85/mo` via 100W USB-C PD boost, and `Heavy / Gen3 45W`), 12V Compressor Fridge (with duty cycle %), and interactive Cabin Lighting/Water Pump hours.
 - Configurable power system: Solar panel watts, Moreton Bay peak sun hours, LiFePO4 battery Ah, interactive **System Voltage Bus Toggle (`12.8V` vs. `25.6V`)**, and **Native 12V DC-DC vs. Full AC Inverter** toggle.
 - Outputs: daily Wh & Ah consumption, inverter conversion/idle loss, daily MPPT harvest, net daily surplus/deficit, usable battery Wh (85% DoD), autonomy days (showing `Standby` cleanly when load is zero), and **Recommended MPPT Controller** amp rating (25% safety margin, rounded up to 10A increments, minimum 20A).
-- One-click **Export Power Spec `.MD`**.
+- One-click **Export Power Spec `.PDF`** (client-side A4 vector specification with KPI cards, itemized daily load table, and MPPT/Starlink Mini wiring notes) and **Export Power Spec `.MD`**.
 
 ### 4.15 Boat Total-Cost Radar
 - Scenario presets (e.g., Free Project Trap, Compass 28 / Duncanson 29 Turnkey, Adams 31 Cruiser) plus custom sliders/inputs for asking price, slipway haulout, antifoul, seacocks, rigging, safety gear, QLD rego + insurance, and monthly mooring/marina storage (`$0–$1,200/mo`).
 - Built-in **MSQ 2026–27 Presets** for `6.01m–10.00m` vessels: Standard (`$427.95` rego + insurance ≈ `$878/yr`) vs. Eligible Concession (`$227.25` rego + insurance ≈ `$677/yr`), QLD **RMDL lifetime licence guidance** (`$132.40` one-time TMR issue fee + `~$300–$500` BoatSafe course for engines `>4.5 kW` / `>6 hp`), plus Moreton Bay storage presets (**Anchor `$0/mo`**, **MSQ Buoy Mooring `$100/mo`** based on `~$133.57/m/yr`, and **Marina Berth `$571/mo`**).
 - Live outputs: Mandatory Refit Cost, Initial Upfront Float Cost, Recommended 20% Safety Reserve Target, Year-1 Total Cost, and **Live Escrow Gap** synced directly from the Sailing HQ Escrow Fund.
-- One-click sync of the boat target AUD into global workspace state and one-click **Export Vessel Spec `.MD`** report download.
+- One-click sync of the boat target AUD into global workspace state and one-click **Export Vessel Cost Report `.PDF`** & **Export `.MD`** report downloads.
 
 ### 4.16 Boat Survey Scorecard
 - Tracks inspected vessel name and 8 mandatory physical inspection checkpoints (Hull Osmosis/Blisters, Keel Bolts & Structural Grid, Through-Hulls & Seacocks, Standing Rigging & Chainplates, Deck Core Moisture, Rudder & Steering, Auxiliary Engine/Mountings, Electrical/Bilge Safety).
-- Displays a verified **MSQ Moreton Bay Compulsory Safety Equipment Zones (2026)** matrix distinguishing Smooth Waters (no flares), Partially Smooth Waters (2 red hand-held + 2 orange smoke flares with 3-yr expiry + Level 100+ PFDs), and >2nm Offshore (AMSA-registered 406MHz digital EPIRB; PLB only `<6m`), included in both the UI and exported Markdown survey report.
+- Displays a verified **MSQ Moreton Bay Compulsory Safety Equipment Zones (2026)** matrix distinguishing Smooth Waters (no flares), Partially Smooth Waters (2 red hand-held + 2 orange smoke flares with 3-yr expiry + Level 100+ PFDs), and >2nm Offshore (AMSA-registered 406MHz digital EPIRB; PLB only `<6m`), included in the UI as well as exported PDF and Markdown survey reports.
 - Each checkpoint specifies criticality (`BLOCKER`, `HIGH`, `MEDIUM`), inspection procedure, and explicit **Failure Risk** cost/safety warning.
 - Live status toggles (`PASS`, `WARN`, `FAIL`, `UNCHECKED`) compute Seaworthiness Score (%) and automatic Verdict:
   - Any `BLOCKER` marked `FAIL` → **`VETO`** (walk away / do not acquire).
   - Score `>= 75%` and `0` failures → **`READY`**.
   - Otherwise → **`CAUTION`**.
-- One-click **Export Survey Report `.MD`**.
+- One-click **Export Survey Report `.PDF`** (including prominent `VETO` walk-away callout when any blocker fails) and **Export Survey Report `.MD`**.
 
 ### 4.17 Sailing HQ Escrow Fund
 - Chronological financial & asset ledger tracking progress toward the active vessel target AUD (default `$9,200`).
@@ -214,7 +214,7 @@ The application is organized into **5 operational groups containing 19 modules**
 
 ### 4.19 Master Plan Document
 - Unified, distraction-free reading and printing view compiling the executive strategy, operating phases, verified December 2026 evidence, and technical architecture.
-- Includes direct **Export Review Package (`.MD` / `.JSON`)** trigger.
+- Includes direct **Export Review Package (`.PDF` / `.MD` / `.JSON`)** trigger.
 
 ---
 
@@ -303,11 +303,12 @@ All state mutations must propagate automatically across dependent modules withou
 1. **Full Workspace Backup & Restore (JSON):**
    - Exports all allowlisted operator state keys under a versioned envelope (`schemaVersion: 2`, `exportedAt`, `app`, `data`).
    - Import enforces a hard `2 MB` size limit before parsing, rejects non-allowlisted keys, recursively strips prototype-polluting keys (`__proto__`, `constructor`, `prototype`) across all nesting depths (clamping recursion depth to `<= 10` and array lengths to `<= 500`), and verifies runtime value shape (array vs. object vs. primitive) per key before writing.
-2. **Executive Dashboard & Roadmap Offline Package (`.MD` & `.JSON`):**
+2. **Executive Dashboard & Roadmap Offline Package (`.PDF`, `.MD` & `.JSON`):**
    - Versioned schema (`schemaVersion: 1`, `packageType: "ausai-executive-roadmap-review"`).
    - Independently toggleable sections: Executive Summary, Live Operational Pulse (including Kanban, Today's Actions, 7-Day Sprint completion %, Escrow, Storage, FY 2026–27 Runway with Instant Asset Write-Off capex & tax savings, Marine Survey Verdict, and Outbound Pipeline), and Execution Roadmap (rendering `[x]`/`[ ]` checkboxes for both Today's Actions and the 7-Day Blueprint).
-   - Instant preview, clipboard copy (with resilient fallback), and timestamped file download.
-3. **Module-Specific Exports:**
+   - Instant preview (including A4 PDF page outline), clipboard copy (with resilient fallback), and instant on-device timestamped file download without server uploads or browser print popups.
+3. **Module-Specific Client-Side PDF, CSV & Script Exports:**
+   - **Client-Side A4 Vector PDF Reports (5 Surfaces):** Executive Overview & Roadmap Dossier, Client Proposal (supporting deterministic, custom call-notes, and AI-tailored scopes), Marine Survey Scorecard (with `VETO` blocker callout and MSQ safety matrix), Vessel True-Cost & Escrow Gap Report, and Off-Grid Solar & LiFePO4 Specification — all generated locally on-device with selectable typography, repeating multi-page table headers, and running page footers.
    - Formula-safe RFC 4180 CSV exports (Outreach Log, Financial Projection) neutralizing leading `=`, `+`, `-`, `@`, tabs, and carriage returns even when preceded by whitespace.
    - Markdown reports (Client Proposal, Vessel True-Cost Report, Marine Survey Report with MSQ safety matrix, Solar Power Spec).
    - JSONL audit log & read-only SHA-256 duplicate scanner script (Safe Deduplication).
@@ -338,6 +339,6 @@ All state mutations must propagate automatically across dependent modules withou
 2. All 8 deterministic calculation engines match verified FY 2026–27 ATO, MSQ 2026–27, LiFePO4 solar, escrow chronological, and marine survey `BLOCKER` VETO test vectors to 100% accuracy.
 3. Cross-module mutations (Outreach → Kanban, Proposal Won → Escrow → Financial Runway → Executive Overview, Survey Blocker → Executive VETO) reflect immediately without page reload.
 4. Exporting and re-importing a Workspace Backup JSON restores all allowlisted keys cleanly while rejecting oversized (`>2 MB`), malformed, unknown, wrong-shaped, or prototype-polluting payloads.
-5. Exporting the Executive Dashboard & Roadmap Package produces valid Markdown and structured JSON matching the live operational state.
+5. Exporting the Executive Dashboard & Roadmap Package produces valid client-side A4 PDF, Markdown, and structured JSON matching the live operational state, and all 4 module-specific PDF generators (Client Proposal, Marine Survey Scorecard, Vessel True-Cost Report, Solar & Power Spec) download valid multi-section A4 PDFs directly on-device.
 6. All AI endpoints enforce payload caps (`413`), malformed payload validation (`400`), rate limiting (`429` + headers), unknown route handling (`404`), and public-only URL filtering on grounded citations.
 7. Desktop (`1440×900`) and mobile (`390×844`) layouts render cleanly with zero horizontal overflow and zero console errors.

@@ -7,6 +7,7 @@ import {
   Target,
   Check,
   Download,
+  FileDown,
 } from 'lucide-react';
 import { BOAT_SCENARIOS, SAILING_FUND_LEDGER } from '../data/masterRebuildData';
 import { SailingFundEntry } from '../types';
@@ -16,6 +17,7 @@ import {
   recalculateSailingLedger,
 } from '../utils/ausaiCalculators';
 import { triggerTextDownload } from '../utils/executiveExport';
+import { downloadVesselCostPdf } from '../utils/pdfExport';
 
 interface BoatEvaluatorConfig {
   boatName: string;
@@ -52,6 +54,7 @@ export const BoatDealEvaluator: React.FC = () => {
   );
   const [, setBoatTargetAud] = usePersistedState<number>('boat_target_aud', 9200);
   const [syncedNotice, setSyncedNotice] = useState<boolean>(false);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   const {
     boatName,
@@ -111,6 +114,28 @@ export const BoatDealEvaluator: React.FC = () => {
     triggerTextDownload(md + '\n', `AusAI_Vessel_Cost_${safeSlug}_${today}.md`, 'text/markdown;charset=utf-8');
   };
 
+  const handleDownloadPdf = () => {
+    const result = downloadVesselCostPdf({
+      boatName,
+      askingPrice,
+      hauloutCost,
+      antifoulCost,
+      seacocksCost,
+      riggingCost,
+      safetyGearCost,
+      qRegoInsurance,
+      monthlyStorage,
+      escrowTotalAud: escrowTotal,
+      initialUpfrontFloatCost: cost.initialUpfrontFloatCost,
+      recommendedReserveTarget: cost.recommendedReserveTarget,
+      totalYearOneCost: cost.totalYearOneCost,
+      escrowGapToFloat: cost.escrowGapToFloat,
+      escrowGapToSafeReserve: cost.escrowGapToSafeReserve,
+    });
+    setPdfNotice(`Downloaded ${result.filename} (${result.pageCount}p · ${result.sizeKb} KB)`);
+    setTimeout(() => setPdfNotice(null), 4000);
+  };
+
   const getRiskTextClass = (rating: string) => {
     switch (rating) {
       case 'EXTREME':
@@ -150,8 +175,17 @@ export const BoatDealEvaluator: React.FC = () => {
             </span>
             <button
               type="button"
+              onClick={handleDownloadPdf}
+              className="px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs font-mono flex items-center space-x-1.5 transition-colors whitespace-nowrap"
+              title="Export Vessel Cost Report as A4 PDF"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              <span>Export .PDF</span>
+            </button>
+            <button
+              type="button"
               onClick={handleExportReport}
-              className="px-2.5 py-1.5 rounded bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-cyan-400 text-xs font-mono flex items-center space-x-1 transition-colors"
+              className="px-2.5 py-1.5 rounded bg-zinc-950 border border-zinc-800 hover:border-zinc-700 text-cyan-400 text-xs font-mono flex items-center space-x-1 transition-colors whitespace-nowrap"
               title="Export Vessel Cost Report as Markdown"
             >
               <Download className="w-3.5 h-3.5" />
@@ -168,6 +202,11 @@ export const BoatDealEvaluator: React.FC = () => {
             </button>
           </div>
         </div>
+        {pdfNotice && (
+          <div className="mt-3 pt-2.5 border-t border-zinc-800/80 text-xs font-mono text-emerald-400">
+            {pdfNotice}
+          </div>
+        )}
       </div>
 
       {/* Scenario Breakdown Cards */}

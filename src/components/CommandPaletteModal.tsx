@@ -1,12 +1,13 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, ArrowRight, X, FileDown } from 'lucide-react';
 import { NAV_GROUPS } from './Navbar';
+import type { ModalExportFormat } from './ExecutiveExportModal';
 
 interface CommandPaletteModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectTab: (tabId: string) => void;
-  onOpenExport?: () => void;
+  onOpenExport?: (format?: ModalExportFormat) => void;
 }
 
 export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
@@ -24,18 +25,26 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       group.items.map((item) => ({
         ...item,
         groupLabel: group.groupLabel,
-        isAction: false,
+        exportFormat: null as ModalExportFormat | null,
       }))
     );
     if (!onOpenExport) return navItems;
     return [
       {
-        id: '__action_export_package',
-        label: 'Export Executive & Roadmap Package (.MD / .JSON)',
-        keywords: 'export download markdown json offline review package dossier summary roadmap',
+        id: '__action_export_pdf',
+        label: 'Export Executive Report as PDF (.PDF)',
+        keywords: 'pdf report download executive print offline dossier summary roadmap a4',
         icon: FileDown,
         groupLabel: 'Quick Action',
-        isAction: true,
+        exportFormat: 'pdf' as ModalExportFormat,
+      },
+      {
+        id: '__action_export_package',
+        label: 'Export Executive & Roadmap Package (.PDF / .MD / .JSON)',
+        keywords: 'export download pdf markdown json offline review package dossier summary roadmap',
+        icon: FileDown,
+        groupLabel: 'Quick Action',
+        exportFormat: 'markdown' as ModalExportFormat,
       },
       ...navItems,
     ];
@@ -82,8 +91,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
       e.preventDefault();
       const chosen = results[highlightedIndex];
       onClose();
-      if (chosen.isAction && onOpenExport) {
-        onOpenExport();
+      if (chosen.exportFormat && onOpenExport) {
+        onOpenExport(chosen.exportFormat);
       } else {
         onSelectTab(chosen.id);
       }
@@ -140,8 +149,8 @@ export const CommandPaletteModal: React.FC<CommandPaletteModalProps> = ({
                   onMouseEnter={() => setHighlightedIndex(idx)}
                   onClick={() => {
                     onClose();
-                    if (item.isAction && onOpenExport) {
-                      onOpenExport();
+                    if (item.exportFormat && onOpenExport) {
+                      onOpenExport(item.exportFormat);
                     } else {
                       onSelectTab(item.id);
                     }

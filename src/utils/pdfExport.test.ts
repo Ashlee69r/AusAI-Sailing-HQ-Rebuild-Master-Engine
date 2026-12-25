@@ -2,14 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   generateExecutiveReportPdf,
+  generateMarineSurveyPdf,
   generateProposalPdf,
+  generateSolarSpecPdf,
+  generateVesselCostPdf,
   getExecutivePdfFilename,
+  getMarineSurveyPdfFilename,
   getProposalPdfFilename,
+  getSolarSpecPdfFilename,
+  getVesselCostPdfFilename,
   normalizePdfText,
 } from './pdfExport';
 import { buildExecutiveRoadmapPackage } from './executiveExport';
 import {
   KANBAN_TASKS,
+  MARINE_SURVEY_STAGES,
   SAILING_FUND_LEDGER,
   SERVICE_CATALOGUE,
 } from '../data/masterRebuildData';
@@ -119,4 +126,89 @@ test('generateProposalPdf generates valid client-ready PDF for standard, custom-
   assert.ok(aiAscii.startsWith('%PDF-'));
   assert.ok(aiAscii.includes('%%EOF'));
   assert.ok(aiPdf.pageCount >= 1);
+});
+
+test('generateMarineSurveyPdf, generateVesselCostPdf, and generateSolarSpecPdf produce valid A4 PDFs with safe filenames', () => {
+  assert.equal(
+    getMarineSurveyPdfFilename('Compass 28 / Scarborough!', '2026-12-24T10:00:00.000Z'),
+    'AusAI_Marine_Survey_Compass_28_Scarborough_2026-12-24.pdf'
+  );
+  assert.equal(
+    getVesselCostPdfFilename('Duncanson 29 (Manly)', '2026-12-24T10:00:00.000Z'),
+    'AusAI_Vessel_Cost_Duncanson_29_Manly_2026-12-24.pdf'
+  );
+  assert.equal(
+    getSolarSpecPdfFilename('2026-12-24T10:00:00.000Z'),
+    'AusAI_Solar_Power_Spec_2026-12-24.pdf'
+  );
+
+  const surveyPdf = generateMarineSurveyPdf({
+    vesselName: 'Compass 28 Prospect',
+    stages: MARINE_SURVEY_STAGES,
+    inspections: { 'surv-01': 'PASS', 'surv-02': 'FAIL', 'surv-03': 'WARN' },
+    summary: {
+      verdict: 'VETO',
+      seaworthinessScore: 13,
+      passCount: 1,
+      warnCount: 1,
+      failCount: 1,
+      blockersFailed: [{ component: MARINE_SURVEY_STAGES[1].component }],
+    },
+    generatedAt: '2026-12-24T10:00:00.000Z',
+  });
+  const surveyAscii = bytesToAscii(surveyPdf.bytes);
+  assert.equal(surveyPdf.filename, 'AusAI_Marine_Survey_Compass_28_Prospect_2026-12-24.pdf');
+  assert.ok(surveyAscii.startsWith('%PDF-'));
+  assert.ok(surveyAscii.includes('%%EOF'));
+  assert.ok(surveyPdf.bytes.byteLength > 2000);
+
+  const vesselPdf = generateVesselCostPdf({
+    boatName: 'Duncanson 29',
+    askingPrice: 3500,
+    hauloutCost: 950,
+    antifoulCost: 750,
+    seacocksCost: 600,
+    riggingCost: 1800,
+    safetyGearCost: 850,
+    qRegoInsurance: 878,
+    monthlyStorage: 100,
+    escrowTotalAud: 1500,
+    initialUpfrontFloatCost: 9328,
+    recommendedReserveTarget: 11194,
+    totalYearOneCost: 10528,
+    escrowGapToFloat: 7828,
+    escrowGapToSafeReserve: 9694,
+    generatedAt: '2026-12-24T10:00:00.000Z',
+  });
+  const vesselAscii = bytesToAscii(vesselPdf.bytes);
+  assert.equal(vesselPdf.filename, 'AusAI_Vessel_Cost_Duncanson_29_2026-12-24.pdf');
+  assert.ok(vesselAscii.startsWith('%PDF-'));
+  assert.ok(vesselAscii.includes('%%EOF'));
+  assert.ok(vesselPdf.bytes.byteLength > 2000);
+
+  const solarPdf = generateSolarSpecPdf({
+    useNativeDcDc: true,
+    solarWatts: 600,
+    sunHours: 5.2,
+    batteryAh: 200,
+    voltage: 25.6,
+    recommendedMpptAmps: 30,
+    loads: [
+      { name: 'Mini PC / Laptop', watts: 25, hoursOrDuty: '0 hrs/day', dailyWh: 0 },
+      { name: 'Starlink Mini', watts: 22, hoursOrDuty: '0 hrs/day', dailyWh: 0 },
+    ],
+    totalDailyConsumptionWh: 0,
+    totalDailyAh: 0,
+    inverterOverheadWh: 0,
+    totalSolarGenerationWh: 2652,
+    netDailyBalanceWh: 2652,
+    usableBatteryWh: 4352,
+    autonomyDays: null,
+    generatedAt: '2026-12-24T10:00:00.000Z',
+  });
+  const solarAscii = bytesToAscii(solarPdf.bytes);
+  assert.equal(solarPdf.filename, 'AusAI_Solar_Power_Spec_2026-12-24.pdf');
+  assert.ok(solarAscii.startsWith('%PDF-'));
+  assert.ok(solarAscii.includes('%%EOF'));
+  assert.ok(solarPdf.bytes.byteLength > 2000);
 });

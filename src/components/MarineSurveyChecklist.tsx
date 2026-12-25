@@ -9,6 +9,7 @@ import {
   Copy,
   Check,
   Download,
+  FileDown,
 } from 'lucide-react';
 import { MARINE_SURVEY_STAGES } from '../data/masterRebuildData';
 import { usePersistedState } from '../hooks/usePersistedState';
@@ -18,6 +19,7 @@ import {
 } from '../utils/ausaiCalculators';
 import { copyTextToClipboard } from '../utils/workspaceBackup';
 import { triggerTextDownload } from '../utils/executiveExport';
+import { downloadMarineSurveyPdf } from '../utils/pdfExport';
 
 const DEFAULT_INSPECTIONS: Record<string, InspectionStatus> = {
   'surv-01': 'PASS',
@@ -41,6 +43,7 @@ export const MarineSurveyChecklist: React.FC = () => {
     'Compass 28 Prospect (Scarborough Hardstand)'
   );
   const [copiedReport, setCopiedReport] = useState<boolean>(false);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   const handleStatusChange = (id: string, newStatus: InspectionStatus) => {
     setInspections((prev) => ({ ...prev, [id]: newStatus }));
@@ -96,6 +99,17 @@ export const MarineSurveyChecklist: React.FC = () => {
     );
   };
 
+  const handleDownloadPdf = () => {
+    const result = downloadMarineSurveyPdf({
+      vesselName,
+      stages: MARINE_SURVEY_STAGES,
+      inspections,
+      summary,
+    });
+    setPdfNotice(`Downloaded ${result.filename} (${result.pageCount}p · ${result.sizeKb} KB)`);
+    setTimeout(() => setPdfNotice(null), 4000);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -130,6 +144,14 @@ export const MarineSurveyChecklist: React.FC = () => {
             </span>
             <button
               type="button"
+              onClick={handleDownloadPdf}
+              className="px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold flex items-center space-x-1.5 transition-colors whitespace-nowrap"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              <span>Export .PDF</span>
+            </button>
+            <button
+              type="button"
               onClick={handleDownloadReport}
               className="px-3 py-1.5 rounded bg-cyan-500/15 border border-cyan-500/40 hover:bg-cyan-500/25 text-cyan-300 flex items-center space-x-1.5 transition-colors whitespace-nowrap"
             >
@@ -158,6 +180,11 @@ export const MarineSurveyChecklist: React.FC = () => {
             </button>
           </div>
         </div>
+        {pdfNotice && (
+          <div className="mt-3 pt-2.5 border-t border-zinc-800/80 text-xs font-mono text-emerald-400">
+            {pdfNotice}
+          </div>
+        )}
       </div>
 
       {/* Telemetry Summary Cards */}

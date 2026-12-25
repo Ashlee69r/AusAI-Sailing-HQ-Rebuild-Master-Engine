@@ -28,7 +28,7 @@ Effective **1 July 2026** (Australian Taxation Office Stage 3 + FY 2026–27 15%
 ### 1.2 Financial Runway, Instant Asset Write-Off & Vessel Payoff (`calculateFinancialProjection`)
 - `totalExpenses = livingCosts + hostingAndTools`
 - `netBeforeTax = monthlyRevenue - totalExpenses`
-- `instantWriteOffCapexAud = clamp(0, 19999, round(annualInstantWriteOffCapexAud ?? 0))` (Permanent FY 2026–27 ATO `$20,000` per-asset Instant Asset Write-Off applies to eligible business assets strictly `< $20,000`)
+- `instantWriteOffCapexAud = clamp(0, 19999, round(annualInstantWriteOffCapexAud ?? 0))` (Permanent FY 2026–27 ATO `$20,000` per-asset Instant Asset Write-Off under *Treasury Laws Amendment (Tax Reform No. 2) Act 2026* applies to eligible new and second-hand business assets strictly `< $20,000`; 5-year opt-out lock-out suspended until 30 June 2027)
 - `annualTaxableBeforeWriteOff = max(0, (monthlyRevenue - hostingAndTools) * 12)`
 - `annualTaxableIncome = max(0, annualTaxableBeforeWriteOff - instantWriteOffCapexAud)`
 - `instantWriteOffTaxSavingAud = max(0, taxBeforeWriteOffAud - tax.totalAnnualTaxAud)`
@@ -143,8 +143,9 @@ All operator state is stored under the `ausai_hq_` prefix across **22 strictly a
 
 ---
 
-## 3. Offline Executive Dashboard & Roadmap Export (`src/utils/executiveExport.ts`)
+## 3. Offline Exports & Client-Side A4 Vector PDF Engine
 
+### 3.1 Executive Dashboard & Roadmap Package (`src/utils/executiveExport.ts`)
 - **Envelope (`ExecutiveRoadmapPackage`):**
   - `schemaVersion: 1`
   - `packageType: "ausai-executive-roadmap-review"`
@@ -153,6 +154,18 @@ All operator state is stored under the `ausai_hq_` prefix across **22 strictly a
   - Optional `liveOperationalPulse` (Kanban counts across all 7 statuses + active `NOW`/`BLOCKED` queues, Today's Survival Actions %, 7-Day Sprint Blueprint completion %, Sailing HQ Escrow summary + recent 10 entries, C: Storage Reclaimed GB, FY 2026–27 ATO Financial Runway including `annualInstantWriteOffCapexAud` & tax cash saved, Marine Survey Verdict + failed blockers, Commercial Outbound Pipeline `sentToday / 15`)
   - Optional `executionRoadmap` (Today's 5 triggers with completion flags, 7-day action blueprint with per-day `completed` flags & `[x]`/`[ ]` Markdown checkboxes, $10→$10k revenue ladder, 30/90/365-day horizons)
 - **Filenames:** `AusAI_Executive_Roadmap_Package_YYYY-MM-DD.md` / `.json`.
+
+### 3.2 Unified Client-Side A4 Vector PDF Export Engine (`src/utils/pdfExport.ts`)
+All 5 printable reports are generated 100% locally in the browser using `jsPDF` (`PdfLayoutWriter`: A4 portrait `210×297mm`, obsidian masthead banner, semantic accent KPI card grids, multi-page bordered tables with automatic repeating header rows, alert/summary callout boxes, and running `Page X of Y` footers) without server uploads or `window.print()` / `window.open()` iframe blockers:
+
+- **WinAnsi Text Sanitization (`normalizePdfText`):** Normalizes smart quotes, em/en dashes (`/\s*\u2014\s*/g` → `' -- '`), arrows (`→` → `'->'`), middle dots, and non-Latin-1 glyphs for clean standard PDF font rendering.
+- **Binary Download Helper (`triggerBinaryDownload`):** Copies `Uint8Array` into a dedicated `ArrayBuffer` `Blob` (`application/pdf`) and triggers a one-click browser download.
+- **Supported Report Generators & Filename Contracts:**
+  1. **Executive Overview & Roadmap Report** (`generateExecutiveReportPdf` / `downloadExecutiveReportPdf`): `AusAI_Executive_Report_YYYY-MM-DD.pdf` (triggered from `ExecutiveOverview`, `ExecutiveExportModal` PDF tab, and `Ctrl+K` Command Palette).
+  2. **Client Commercial Proposal** (`generateProposalPdf` / `downloadProposalPdf`): `AusAI_Proposal_<ClientSlug>_YYYY-MM-DD.pdf` (supports deterministic scope, live custom call notes, or AI-tailored text plus Dec 2026 OAIC/APP privacy & PayID payment terms).
+  3. **Pre-Purchase Marine Survey Scorecard** (`generateMarineSurveyPdf` / `downloadMarineSurveyPdf`): `AusAI_Marine_Survey_<VesselSlug>_YYYY-MM-DD.pdf` (includes Verdict KPI, mandatory `VETO` blocker callout when triggered, 8-stage inspection table, and MSQ Moreton Bay 2026 compulsory safety matrix).
+  4. **Vessel True-Cost & Escrow Gap Report** (`generateVesselCostPdf` / `downloadVesselCostPdf`): `AusAI_Vessel_Cost_<VesselSlug>_YYYY-MM-DD.pdf` (4 KPI cards, itemized acquisition & slipway refit schedule, synced escrow gaps, and MSQ 2026–27 / RMDL / Moreton Bay mooring notes).
+  5. **Off-Grid Solar & LiFePO4 Power Spec** (`generateSolarSpecPdf` / `downloadSolarSpecPdf`): `AusAI_Solar_Power_Spec_YYYY-MM-DD.pdf` (4 KPI cards with zero-load `Standby` support, itemized daily load table, 12.8V/25.6V bus & 12V DC-DC vs. AC inverter overhead, and MPPT + Starlink Mini 100W USB-C PD wiring callout).
 
 ---
 

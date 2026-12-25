@@ -20,13 +20,14 @@ import { SailingHqFundTracker } from './components/SailingHqFundTracker';
 import { AiNewsResearchAgent } from './components/AiNewsResearchAgent';
 import { FinancialModelSimulator } from './components/FinancialModelSimulator';
 import { AiCommandCenterDispatcher } from './components/AiCommandCenterDispatcher';
-import { ExecutiveExportModal } from './components/ExecutiveExportModal';
+import { ExecutiveExportModal, type ModalExportFormat } from './components/ExecutiveExportModal';
 import { Terminal } from 'lucide-react';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState<string>('overview');
   const [quickJumpOpen, setQuickJumpOpen] = useState<boolean>(false);
   const [globalExportOpen, setGlobalExportOpen] = useState<boolean>(false);
+  const [globalExportFormat, setGlobalExportFormat] = useState<ModalExportFormat>('markdown');
 
   useEffect(() => {
     const handleGlobalKey = (e: KeyboardEvent) => {
@@ -96,12 +97,16 @@ export default function App() {
         isOpen={quickJumpOpen}
         onClose={() => setQuickJumpOpen(false)}
         onSelectTab={setActiveTab}
-        onOpenExport={() => setGlobalExportOpen(true)}
+        onOpenExport={(format = 'markdown') => {
+          setGlobalExportFormat(format);
+          setGlobalExportOpen(true);
+        }}
       />
 
       <ExecutiveExportModal
         isOpen={globalExportOpen}
         onClose={() => setGlobalExportOpen(false)}
+        defaultFormat={globalExportFormat}
       />
 
       <div className="flex-1 min-w-0 flex flex-col">

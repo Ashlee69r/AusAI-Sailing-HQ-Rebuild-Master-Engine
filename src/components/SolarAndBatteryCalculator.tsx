@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Sun,
   BatteryCharging,
@@ -9,11 +9,13 @@ import {
   CheckCircle2,
   RefreshCw,
   Download,
+  FileDown,
 } from 'lucide-react';
 import { SOLAR_CALCULATOR_DEFAULT } from '../data/masterRebuildData';
 import { usePersistedState } from '../hooks/usePersistedState';
 import { calculateSolarEnergyBalance } from '../utils/ausaiCalculators';
 import { triggerTextDownload } from '../utils/executiveExport';
+import { downloadSolarSpecPdf } from '../utils/pdfExport';
 
 interface SolarConfig {
   miniPcWatts: number;
@@ -64,6 +66,7 @@ const SEASON_PRESETS = [
 
 export const SolarAndBatteryCalculator: React.FC = () => {
   const [cfg, setCfg] = usePersistedState<SolarConfig>('solar_calculator_config', DEFAULT_SOLAR_CONFIG);
+  const [pdfNotice, setPdfNotice] = useState<string | null>(null);
 
   const {
     miniPcWatts,
@@ -105,6 +108,64 @@ export const SolarAndBatteryCalculator: React.FC = () => {
     triggerTextDownload(md, `AusAI_Solar_Power_Spec_${today}.md`, 'text/markdown;charset=utf-8');
   };
 
+  const handleDownloadPdf = () => {
+    const result = downloadSolarSpecPdf({
+      useNativeDcDc,
+      solarWatts,
+      sunHours,
+      batteryAh,
+      voltage,
+      recommendedMpptAmps,
+      loads: [
+        {
+          name: 'Mini PC / Laptop',
+          watts: miniPcWatts,
+          hoursOrDuty: `${miniPcHours} hrs/day`,
+          dailyWh: energy.miniPcDailyWh,
+        },
+        {
+          name: 'RTX 4060 Workstation',
+          watts: rtxWatts,
+          hoursOrDuty: `${rtxHours} hrs/day`,
+          dailyWh: energy.rtxDailyWh,
+        },
+        {
+          name: 'Efficient Monitor',
+          watts: monitorWatts,
+          hoursOrDuty: `${monitorHours} hrs/day`,
+          dailyWh: energy.monitorDailyWh,
+        },
+        {
+          name: 'Starlink Mini / 5G Router',
+          watts: internetWatts,
+          hoursOrDuty: `${internetHours} hrs/day`,
+          dailyWh: energy.internetDailyWh,
+        },
+        {
+          name: '12V Compressor Fridge',
+          watts: fridgeWatts,
+          hoursOrDuty: `${fridgeDutyPercent}% duty (24h)`,
+          dailyWh: energy.fridgeDailyWh,
+        },
+        {
+          name: 'LED Cabin Lights & Water/Bilge Pumps',
+          watts: lightingPumpWatts,
+          hoursOrDuty: `${lightingPumpHours} hrs/day`,
+          dailyWh: energy.lightingPumpDailyWh,
+        },
+      ],
+      totalDailyConsumptionWh: energy.totalDailyConsumptionWh,
+      totalDailyAh: energy.totalDailyAh,
+      inverterOverheadWh: energy.inverterOverheadWh,
+      totalSolarGenerationWh: energy.totalSolarGenerationWh,
+      netDailyBalanceWh: energy.netDailyBalanceWh,
+      usableBatteryWh: energy.usableBatteryWh,
+      autonomyDays: energy.autonomyDays,
+    });
+    setPdfNotice(`Downloaded ${result.filename} (${result.pageCount}p · ${result.sizeKb} KB)`);
+    setTimeout(() => setPdfNotice(null), 4000);
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -123,7 +184,15 @@ export const SolarAndBatteryCalculator: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleDownloadPdf}
+              className="flex items-center space-x-1.5 px-3 py-1.5 rounded bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs font-mono transition-colors whitespace-nowrap"
+            >
+              <FileDown className="w-3.5 h-3.5" />
+              <span>Export .PDF</span>
+            </button>
             <button
               type="button"
               onClick={handleDownloadSpec}
@@ -142,6 +211,11 @@ export const SolarAndBatteryCalculator: React.FC = () => {
             </button>
           </div>
         </div>
+        {pdfNotice && (
+          <div className="pt-2.5 border-t border-zinc-800/80 text-xs font-mono text-emerald-400">
+            {pdfNotice}
+          </div>
+        )}
 
         {/* Brisbane Seasonal & Power Topology Controls */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-800/80 text-xs font-mono">
