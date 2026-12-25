@@ -1,0 +1,8 @@
+{
+  "name": "Remix AusAI \u0026 Sailing HQ Rebuild Master Engine",
+  "description": "Comprehensive execution dashboard, live research radar, service generator, and solar sailing command center for turning 25+ years of IT knowledge into an independent Australian AI business and sustainable floating headquarters.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
